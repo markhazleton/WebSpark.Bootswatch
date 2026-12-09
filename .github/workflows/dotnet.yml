@@ -69,6 +69,7 @@ jobs:
           path: |
             test-output/**/test-results.trx
             test-output/**/coverage.cobertura.xml
+          retention-days: 1
 
   publish:
     needs: build

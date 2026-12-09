@@ -9,6 +9,9 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build and Test
@@ -31,19 +34,48 @@ jobs:
         run: dotnet build --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test --configuration Release --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
+        run: >-
+          dotnet test --configuration Release --no-build --verbosity normal
+          --logger "trx;LogFileName=test-results.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory ./test-output
 
-      - name: Upload test results
+      - name: Report coverage
+        if: always()
+        run: |
+          report=$(find test-output -name coverage.cobertura.xml | head -n 1)
+          if [ -z "$report" ]; then
+            echo "::warning::No coverage report was produced"
+            exit 0
+          fi
+          attr() { grep -o -m1 "$1=\"[^\"]*\"" "$report" | head -n 1 | cut -d'"' -f2; }
+          pct() { awk -v r="$1" 'BEGIN { printf "%.1f%%", r * 100 }'; }
+          {
+            echo "## Code coverage (WebSpark.Bootswatch)"
+            echo ""
+            echo "| Metric | Covered | Total | Rate |"
+            echo "|--------|---------|-------|------|"
+            echo "| Lines | $(attr lines-covered) | $(attr lines-valid) | $(pct "$(attr line-rate)") |"
+            echo "| Branches | $(attr branches-covered) | $(attr branches-valid) | $(pct "$(attr branch-rate)") |"
+            echo ""
+            echo "Coverage is reported, not gated."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results and coverage
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-results
-          path: '**/test-results.trx'
+          path: |
+            test-output/**/test-results.trx
+            test-output/**/coverage.cobertura.xml
 
   publish:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
 
     steps:
       - uses: actions/checkout@v4
@@ -201,17 +233,20 @@ jobs:
     if: always()
     
     steps:
-      - name: Download all test results
-        uses: actions/download-artifact@v4
-        with:
-          path: test-results
-
       - name: Display test summary
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
         run: |
-          echo "## 🧪 Test Results Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Framework | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|-----------|--------|" >> $GITHUB_STEP_SUMMARY
-          echo "| .NET 10.0 | ✅ PASSED |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "All frameworks tested successfully!" >> $GITHUB_STEP_SUMMARY
+          case "$BUILD_RESULT" in
+            success) status="✅ passed" ;;
+            failure) status="❌ failed" ;;
+            *) status="⚠️ $BUILD_RESULT" ;;
+          esac
+          {
+            echo "## 🧪 Test Results Summary"
+            echo ""
+            echo "| Framework | Build and test |"
+            echo "|-----------|----------------|"
+            echo "| .NET 10.0 | $status |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$BUILD_RESULT" = "success" ]

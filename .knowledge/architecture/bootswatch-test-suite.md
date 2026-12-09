@@ -8,6 +8,9 @@ appliesTo:
   - WebSpark.Bootswatch.Tests/StyleModelTests.cs
   - WebSpark.Bootswatch.Tests/FrameworkCompatibilityTests.cs
   - WebSpark.Bootswatch.Tests/WebSpark.Bootswatch.Tests.csproj
+  - .github/workflows/dotnet.yml
+  - .github/workflows/codeql.yml
+  - .github/dependabot.yml
 source_of_truth:
   - WebSpark.Bootswatch.Tests/WebSpark.Bootswatch.Tests.csproj
   - WebSpark.Bootswatch.Tests/BootswatchStyleProviderTests.cs
@@ -27,6 +30,19 @@ last_verified: 2026-12-09
 
 `WebSpark.Bootswatch.Tests` is an MSTest project (`net10.0`) with FluentAssertions. Run it with
 `dotnet test WebSpark.Bootswatch.Tests/WebSpark.Bootswatch.Tests.csproj`.
+
+## Build-time checks
+
+- **Public API compatibility.** The library enables package validation against the last published
+  release (`PackageValidationBaselineVersion` in `WebSpark.Bootswatch.csproj`). Because the project
+  packs on build, `dotnet build` fails with a `CP` error on any unintended public API change. Move
+  the baseline forward after each release.
+- **Coverage.** CI (`.github/workflows/dotnet.yml`) collects Cobertura coverage with
+  `coverlet.collector`, writes line and branch rates to the job summary, and uploads the report as an
+  artifact. Coverage is reported, not gated.
+- **Code scanning and dependencies.** CodeQL (`.github/workflows/codeql.yml`) scans C# and the
+  library's JavaScript; Dependabot (`.github/dependabot.yml`) proposes NuGet and GitHub Actions
+  updates weekly.
 
 ## Rules
 

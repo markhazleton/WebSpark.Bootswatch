@@ -69,6 +69,11 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <!-- Package validation: fail the pack on an unintended public API change against the last
+         published release. Move the baseline forward after each release. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>2.5.1</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <PropertyGroup>

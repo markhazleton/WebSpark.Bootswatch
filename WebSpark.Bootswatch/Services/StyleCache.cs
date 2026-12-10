@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using WebSpark.Bootswatch.Model;
+using WebSpark.Bootswatch.Provider;
 
 namespace WebSpark.Bootswatch.Services;
 
@@ -67,7 +68,8 @@ public class StyleCache : IDisposable
     /// <summary>
     /// Gets a specific style by name with O(1) lookup performance
     /// </summary>
-    /// <param name="name">Name of the style to retrieve</param>
+    /// <param name="name">Name of the style to retrieve. A removed theme name resolves to its
+    /// replacement theme.</param>
     /// <returns>The requested style model or default if not found</returns>
     public StyleModel GetStyle(string name)
     {
@@ -75,6 +77,8 @@ public class StyleCache : IDisposable
 
         if (string.IsNullOrEmpty(name))
             return new StyleModel();
+
+        name = ThemeAliases.Resolve(name);
 
         // Use dictionary lookup for O(1) performance instead of LINQ
         var stylesDictionary = _stylesDictionary;

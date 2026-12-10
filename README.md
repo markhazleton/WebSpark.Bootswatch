@@ -19,7 +19,7 @@ WebSpark.Bootswatch is a .NET Razor Class Library that provides seamless integra
 > Built by [Mark Hazleton](https://markhazleton.com) — Mark Hazleton, Solutions Architect
 > BootswatchSpark is part of the [Make Bold Spark](https://makeboldspark.com) portfolio of technical demonstrations.
 
-**Latest Release**: v2.5.1 - Dependency Alignment Release
+**Latest Release**: v2.6.0 - Site-specific themes removed (`mom` and `texecon` now resolve to Yeti)
 
 ## 🚨 Version 2.0 Breaking Changes
 
@@ -45,7 +45,7 @@ We prioritized **latest packages over legacy support** for these reasons:
 </PropertyGroup>
 
 <!-- Update package versions -->
-<PackageReference Include="WebSpark.Bootswatch" Version="2.5.1" />
+<PackageReference Include="WebSpark.Bootswatch" Version="2.6.0" />
 <PackageReference Include="WebSpark.HttpClientUtility" Version="2.5.1" />
 ```
 
@@ -78,7 +78,7 @@ dotnet add package WebSpark.HttpClientUtility --version 2.1.1
 
 ```xml
 <!-- Version 2.x (NET 10 only) -->
-<PackageReference Include="WebSpark.Bootswatch" Version="2.5.1" />
+<PackageReference Include="WebSpark.Bootswatch" Version="2.6.0" />
 <PackageReference Include="WebSpark.HttpClientUtility" Version="2.5.1" />
 
 <!-- Version 1.x (NET 8/9/10) -->
@@ -90,7 +90,7 @@ dotnet add package WebSpark.HttpClientUtility --version 2.1.1
 
 ```xml
 <!-- For .NET 10 projects -->
-<PackageReference Include="WebSpark.Bootswatch" Version="2.5.1" />
+<PackageReference Include="WebSpark.Bootswatch" Version="2.6.0" />
 <PackageReference Include="WebSpark.HttpClientUtility" Version="2.5.1" />
 ```
 
@@ -98,7 +98,7 @@ dotnet add package WebSpark.HttpClientUtility --version 2.1.1
 
 ## ✨ Features
 
-- **🎨 Complete Bootswatch Integration**: All official Bootswatch themes plus custom themes
+- **🎨 Complete Bootswatch Integration**: All official Bootswatch themes, with Yeti always available as the fallback
 - **🌓 Light/Dark Mode Support**: Automatic theme detection and switching
 - **⚡ High Performance**: Built-in caching with `StyleCache` service
 - **🔧 Easy Integration**: Single-line setup with extension methods
@@ -112,5 +112,5 @@ dotnet add package WebSpark.HttpClientUtility --version 2.1.1
 Your `.csproj` should now include BOTH packages:
 
 ```xml
-<PackageReference Include="WebSpark.Bootswatch" Version="2.5.1" />
+<PackageReference Include="WebSpark.Bootswatch" Version="2.6.0" />
 <PackageReference Include="WebSpark.HttpClientUtility" Version="2.5.1" />

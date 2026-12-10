@@ -14,6 +14,7 @@ appliesTo:
 source_of_truth:
   - WebSpark.Bootswatch/BootswatchExtensions.cs
   - WebSpark.Bootswatch/Provider/BootswatchStyleProvider.cs
+  - WebSpark.Bootswatch/Provider/ThemeAliases.cs
   - WebSpark.Bootswatch/Services/StyleCache.cs
   - WebSpark.Bootswatch/Services/BootswatchStartupValidation.cs
   - WebSpark.Bootswatch/Helpers/BootswatchThemeHelper.cs
@@ -32,7 +33,7 @@ aliases:
   - style provider
   - style cache
   - bootswatch themes
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 ---
 
 # WebSpark.Bootswatch library architecture
@@ -58,15 +59,23 @@ renaming them is a breaking change.
 
 `BootswatchStyleProvider` (registered **scoped** as `IStyleProvider`) builds the catalog:
 
-1. It always starts with two embedded themes, `mom` and `texecon`, whose CSS is served from
-   `/_content/WebSpark.Bootswatch/style/{name}/css/bootstrap.min.css` (`wwwroot/style/`).
-2. It requests `https://bootswatch.com/api/5.json` through `IHttpRequestResultService` and
-   appends each API theme after the embedded ones. The request asks for a 20-minute cache
+1. It requests `https://bootswatch.com/api/5.json` through `IHttpRequestResultService` and
+   returns the API themes in API order. The request asks for a 20-minute cache
    duration, but that only takes effect if the registered `IHttpRequestResultService` caches
    (the demo registers the plain, non-caching `HttpRequestResultService`). In practice
    `StyleCache` loads the catalog once per process either way.
-3. If the response is not `200 OK`, has no theme list, or the call throws, it logs and
-   returns only the two embedded themes. A failed API call never surfaces to the caller.
+2. If the response is not `200 OK`, has no theme list, or the call throws, it logs and
+   continues with no API themes. A failed API call never surfaces to the caller.
+3. If no theme named Yeti is in the list (case-insensitive), it appends a built-in Yeti entry
+   pinned to Bootswatch 5.3.8 on jsDelivr. Yeti is therefore always in the catalog, and is the only
+   theme when the API is unavailable.
+
+The library ships no theme CSS of its own.
+
+**Removed theme names.** `ThemeAliases` maps names of themes the package no longer ships to their
+replacement: `mom` and `texecon` (removed in 2.6.0) resolve to Yeti, case-insensitively. Both
+`GetAsync(name)` and `StyleCache.GetStyle(name)` resolve the alias before looking the name up, so
+a stored theme cookie with a removed name still gets a working theme.
 
 `GetAsync(name)` matches names case-insensitively and returns an empty `StyleModel` (all fields
 null) for a null, empty, or unknown name.
@@ -79,8 +88,9 @@ null) for a null, empty, or unknown name.
   resolves `IStyleProvider` from a new scope, because the provider is scoped.
 - `GetAllStyles()` returns the cached list. If the first load is still running it waits up to
   3 seconds, then returns whatever is cached (an empty list before the first load completes).
-- `GetStyle(name)` looks names up case-insensitively, waits up to 1 second if the first load is
-  still running, and returns an empty `StyleModel` when nothing matches.
+- `GetStyle(name)` resolves removed theme names (see above), looks names up case-insensitively,
+  waits up to 1 second if the first load is still running, and returns an empty `StyleModel` when
+  nothing matches.
 - The cache loads once per process; it does not refresh on a timer.
 
 ## Registration and middleware (`BootswatchExtensions`)

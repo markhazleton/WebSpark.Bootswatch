@@ -59,8 +59,8 @@ last_verified: 2026-12-09
 
 | File | What it proves |
 |------|----------------|
-| `BootswatchStyleProviderTests.cs` | Embedded themes come first, then API themes; the API URL requested; fallback to the embedded themes on a non-OK status, a missing theme list, an `HttpRequestException`, or any other exception; case-insensitive lookup; an empty model for a null, empty, or unknown name. |
-| `StyleCacheTests.cs` | Smoke tests only: the cache constructs, returns a list, and returns a model for an unknown name before any load has run. |
+| `BootswatchStyleProviderTests.cs` | API themes in API order with the built-in Yeti appended only when the API lacks Yeti; the API URL requested; fallback to Yeti alone on a non-OK status, a missing theme list, an `HttpRequestException`, or any other exception; `mom` and `texecon` resolve to Yeti, including while the API is unavailable; case-insensitive lookup; an empty model for a null, empty, or unknown name. |
+| `StyleCacheTests.cs` | Mostly smoke tests: the cache constructs, returns a list, and returns a model for an unknown name before any load has run. After a load from a fixed provider, `GetStyle` resolves `mom` and `texecon` to Yeti. |
 | `StyleModelTests.cs` | `StyleModel` constructs with default values and stores theme names. |
 | `FrameworkCompatibilityTests.cs` | The target framework is correct, `StyleCache` constructs, and file providers work. |
 

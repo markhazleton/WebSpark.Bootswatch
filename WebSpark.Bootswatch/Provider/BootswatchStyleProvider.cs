@@ -13,33 +13,24 @@ public class BootswatchStyleProvider(
     IHttpRequestResultService resultService) : IStyleProvider
 {
     private const string BootswatchApiUrl = "https://bootswatch.com/api/5.json";
-    private const string StaticAssetBasePath = "/_content/WebSpark.Bootswatch";
 
-    // Cache default styles to avoid recreating them on every call
-    private static readonly List<StyleModel> DefaultStyles = new()
+    // Always-available theme: served when the Bootswatch API is unavailable, and the target that
+    // removed theme names resolve to. Pinned to a specific Bootswatch release.
+    private static readonly StyleModel FallbackStyle = new()
     {
-        new()
-        {
-            name = "mom",
-            css = $"{StaticAssetBasePath}/style/mom/css/bootstrap.min.css",
-            cssMin = $"{StaticAssetBasePath}/style/mom/css/bootstrap.min.css",
-            cssCdn = $"{StaticAssetBasePath}/style/mom/css/bootstrap.min.css",
-            description = "Custom theme for MOM websites",
-        },
-        new()
-        {
-            name = "texecon",
-            css = $"{StaticAssetBasePath}/style/texecon/css/bootstrap.min.css",
-            cssMin = $"{StaticAssetBasePath}/style/texecon/css/bootstrap.min.css",
-            cssCdn = $"{StaticAssetBasePath}/style/texecon/css/bootstrap.min.css",
-            description = "Custom theme for TexEcon websites",
-        }
+        name = ThemeAliases.FallbackThemeName,
+        description = "A friendly foundation",
+        css = "https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/yeti/bootstrap.css",
+        cssMin = "https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/yeti/bootstrap.min.css",
+        cssCdn = "https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/yeti/bootstrap.min.css",
+        preview = "https://bootswatch.com/yeti/",
+        thumbnail = "https://bootswatch.com/yeti/thumbnail.png",
     };
 
     /// <summary>
     /// Get all available styles
     /// </summary>
-    /// <returns>Collection of styles including custom and Bootswatch themes</returns>
+    /// <returns>Collection of Bootswatch themes</returns>
     public async Task<IEnumerable<StyleModel>> GetAsync()
     {
         return await GetSiteStylesAsync().ConfigureAwait(false);
@@ -48,12 +39,15 @@ public class BootswatchStyleProvider(
     /// <summary>
     /// Get a specific style by name
     /// </summary>
-    /// <param name="name">The name of the style to retrieve</param>
+    /// <param name="name">The name of the style to retrieve. A removed theme name resolves to its
+    /// replacement theme.</param>
     /// <returns>The requested style or an empty style model if not found</returns>
     public async Task<StyleModel> GetAsync(string name)
     {
         if (string.IsNullOrEmpty(name))
             return new StyleModel();
+
+        name = ThemeAliases.Resolve(name);
 
         var styles = await GetSiteStylesAsync().ConfigureAwait(false);
         
@@ -70,18 +64,12 @@ public class BootswatchStyleProvider(
     }
 
     /// <summary>
-    /// Get all available site styles including custom embedded themes and Bootswatch themes
+    /// Get all available site styles: the Bootswatch API themes, always including the fallback theme
     /// </summary>
-    /// <returns>List of all available styles</returns>
+    /// <returns>List of all available styles; only the fallback theme when the API is unavailable</returns>
     public async Task<List<StyleModel>> GetSiteStylesAsync()
     {
-        // Start with a copy of default styles to avoid modifying the cached version
-        var siteStyle = new List<StyleModel>(DefaultStyles.Count + 20) // Pre-allocate capacity
-        {
-            // Add default styles
-            DefaultStyles[0],
-            DefaultStyles[1]
-        };
+        var siteStyle = new List<StyleModel>(32);
 
         try
         {
@@ -95,37 +83,35 @@ public class BootswatchStyleProvider(
 
             if (themeRequestResult.StatusCode != HttpStatusCode.OK || themeRequestResult.ResponseResults?.themes == null)
             {
-                logger.LogWarning("Bootswatch API call failed with status code: {StatusCode}. Using default styles.", themeRequestResult.StatusCode);
-                return siteStyle;
+                logger.LogWarning("Bootswatch API call failed with status code: {StatusCode}. Using the fallback theme.", themeRequestResult.StatusCode);
             }
-
-            var themes = themeRequestResult.ResponseResults.themes;
-            
-            // Pre-allocate capacity based on known themes count
-            if (siteStyle.Capacity < siteStyle.Count + themes.Count)
+            else
             {
-                siteStyle.Capacity = siteStyle.Count + themes.Count;
-            }
+                var themes = themeRequestResult.ResponseResults.themes;
+                for (int i = 0; i < themes.Count; i++)
+                {
+                    siteStyle.Add(Create(themes[i]));
+                }
 
-            // Use for loop for better performance than foreach
-            for (int i = 0; i < themes.Count; i++)
-            {
-                siteStyle.Add(Create(themes[i]));
+                logger.LogInformation("Successfully loaded {Count} themes from Bootswatch API", themes.Count);
             }
-
-            logger.LogInformation("Successfully loaded {Count} themes from Bootswatch API", themes.Count);
         }
         catch (HttpRequestException httpEx)
         {
-            logger.LogWarning(httpEx, "HTTP error occurred while fetching themes from Bootswatch API. Using default styles.");
+            logger.LogWarning(httpEx, "HTTP error occurred while fetching themes from Bootswatch API. Using the fallback theme.");
         }
         catch (TaskCanceledException tcEx) when (tcEx.InnerException is TimeoutException)
         {
-            logger.LogWarning(tcEx, "Timeout occurred while fetching themes from Bootswatch API. Using default styles.");
+            logger.LogWarning(tcEx, "Timeout occurred while fetching themes from Bootswatch API. Using the fallback theme.");
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Unexpected error occurred while fetching themes from Bootswatch API. Using default styles.");
+            logger.LogError(ex, "Unexpected error occurred while fetching themes from Bootswatch API. Using the fallback theme.");
+        }
+
+        if (!siteStyle.Exists(s => string.Equals(s.name, ThemeAliases.FallbackThemeName, StringComparison.OrdinalIgnoreCase)))
+        {
+            siteStyle.Add(FallbackStyle);
         }
 
         return siteStyle;

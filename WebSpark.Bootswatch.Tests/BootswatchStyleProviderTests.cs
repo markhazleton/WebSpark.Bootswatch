@@ -15,59 +15,71 @@ namespace WebSpark.Bootswatch.Tests;
 [TestClass]
 public class BootswatchStyleProviderTests
 {
-    private static readonly string[] EmbeddedThemeNames = ["mom", "texecon"];
+    private static readonly string[] FallbackThemeNames = ["Yeti"];
 
     [TestMethod]
-    public async Task GetSiteStylesAsync_ApiSucceeds_ReturnsEmbeddedThemesFollowedByApiThemes()
+    public async Task GetSiteStylesAsync_ApiSucceedsWithoutYeti_ReturnsApiThemesFollowedByFallback()
     {
         var service = FakeRequestService.Returning(HttpStatusCode.OK, Theme("Cerulean"), Theme("Darkly"));
         var provider = CreateProvider(service);
 
         var styles = await provider.GetSiteStylesAsync();
 
-        styles.Select(s => s.name).Should().Equal("mom", "texecon", "Cerulean", "Darkly");
-        styles[2].cssCdn.Should().Be("https://cdn.example/Cerulean.min.css");
+        styles.Select(s => s.name).Should().Equal("Cerulean", "Darkly", "Yeti");
+        styles[0].cssCdn.Should().Be("https://cdn.example/Cerulean.min.css");
+        styles[2].cssCdn.Should().Be("https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/yeti/bootstrap.min.css");
         service.RequestedPath.Should().Be("https://bootswatch.com/api/5.json");
     }
 
     [TestMethod]
-    public async Task GetSiteStylesAsync_ApiReturnsNonOkStatus_FallsBackToEmbeddedThemes()
+    public async Task GetSiteStylesAsync_ApiIncludesYeti_DoesNotAddDuplicateFallback()
+    {
+        var provider = CreateProvider(FakeRequestService.Returning(HttpStatusCode.OK, Theme("Darkly"), Theme("Yeti")));
+
+        var styles = await provider.GetSiteStylesAsync();
+
+        styles.Select(s => s.name).Should().Equal("Darkly", "Yeti");
+        styles[1].cssCdn.Should().Be("https://cdn.example/Yeti.min.css");
+    }
+
+    [TestMethod]
+    public async Task GetSiteStylesAsync_ApiReturnsNonOkStatus_FallsBackToYeti()
     {
         var provider = CreateProvider(FakeRequestService.Returning(HttpStatusCode.ServiceUnavailable, Theme("Cerulean")));
 
         var styles = await provider.GetSiteStylesAsync();
 
-        styles.Select(s => s.name).Should().Equal(EmbeddedThemeNames);
+        styles.Select(s => s.name).Should().Equal(FallbackThemeNames);
     }
 
     [TestMethod]
-    public async Task GetSiteStylesAsync_ApiReturnsNoThemeList_FallsBackToEmbeddedThemes()
+    public async Task GetSiteStylesAsync_ApiReturnsNoThemeList_FallsBackToYeti()
     {
         var provider = CreateProvider(FakeRequestService.Returning(HttpStatusCode.OK, themes: null));
 
         var styles = await provider.GetSiteStylesAsync();
 
-        styles.Select(s => s.name).Should().Equal(EmbeddedThemeNames);
+        styles.Select(s => s.name).Should().Equal(FallbackThemeNames);
     }
 
     [TestMethod]
-    public async Task GetSiteStylesAsync_RequestThrowsHttpRequestException_FallsBackToEmbeddedThemes()
+    public async Task GetSiteStylesAsync_RequestThrowsHttpRequestException_FallsBackToYeti()
     {
         var provider = CreateProvider(FakeRequestService.Throwing(new HttpRequestException("unreachable")));
 
         var styles = await provider.GetSiteStylesAsync();
 
-        styles.Select(s => s.name).Should().Equal(EmbeddedThemeNames);
+        styles.Select(s => s.name).Should().Equal(FallbackThemeNames);
     }
 
     [TestMethod]
-    public async Task GetSiteStylesAsync_RequestThrowsUnexpectedException_FallsBackToEmbeddedThemes()
+    public async Task GetSiteStylesAsync_RequestThrowsUnexpectedException_FallsBackToYeti()
     {
         var provider = CreateProvider(FakeRequestService.Throwing(new InvalidOperationException("bad payload")));
 
         var styles = await provider.GetSiteStylesAsync();
 
-        styles.Select(s => s.name).Should().Equal(EmbeddedThemeNames);
+        styles.Select(s => s.name).Should().Equal(FallbackThemeNames);
     }
 
     [TestMethod]
@@ -78,6 +90,29 @@ public class BootswatchStyleProviderTests
         var style = await provider.GetAsync("DARKLY");
 
         style.name.Should().Be("Darkly");
+    }
+
+    [TestMethod]
+    [DataRow("mom")]
+    [DataRow("TexEcon")]
+    public async Task GetAsync_RemovedThemeName_ResolvesToYeti(string name)
+    {
+        var provider = CreateProvider(FakeRequestService.Returning(HttpStatusCode.OK, Theme("Darkly"), Theme("Yeti")));
+
+        var style = await provider.GetAsync(name);
+
+        style.name.Should().Be("Yeti");
+    }
+
+    [TestMethod]
+    public async Task GetAsync_RemovedThemeNameWhileApiUnavailable_ResolvesToFallbackYeti()
+    {
+        var provider = CreateProvider(FakeRequestService.Throwing(new HttpRequestException("unreachable")));
+
+        var style = await provider.GetAsync("mom");
+
+        style.name.Should().Be("Yeti");
+        style.cssCdn.Should().Be("https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/yeti/bootstrap.min.css");
     }
 
     [TestMethod]

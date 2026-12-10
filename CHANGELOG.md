@@ -5,6 +5,33 @@ All notable changes to WebSpark.Bootswatch will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - Unreleased
+
+### Removed
+
+- **`mom` and `texecon` themes**: the two site-specific custom themes, their CSS, scripts, and
+  background images are no longer shipped. Because every asset was packed twice, the `.nupkg`
+  drops from 6.2 MB to under 0.1 MB.
+
+### Changed
+
+- **Removed theme names resolve to Yeti**: `StyleCache.GetStyle` and `IStyleProvider.GetAsync(name)`
+  return the Yeti theme for `mom` or `texecon` (any casing), so a site that still selects one gets
+  a working theme instead of unstyled Bootstrap. A theme cookie set to either name keeps working.
+- **Yeti is always available**: when the Bootswatch API cannot be reached, the catalog contains
+  Yeti (Bootswatch 5.3.8 from jsDelivr) instead of the two embedded themes. When the API returns
+  its own Yeti, no duplicate is added.
+
+### Migration
+
+- No code changes are required, and no public API changed (checked by package validation against
+  2.5.1).
+- If you relied on the look of `mom` or `texecon`, copy their CSS from the 2.5.1 package into your
+  own site.
+- If you list themes in your own UI, `mom` and `texecon` no longer appear.
+
+---
+
 ## [2.5.1] - 2026-05-18
 
 ### Changed

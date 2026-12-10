@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [2.0.0] - 2025-01-XX
+## [2.0.0] - 2026-01-12
 
 ### 🚨 BREAKING CHANGES
 

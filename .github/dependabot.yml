@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      test-dependencies:
+        patterns:
+          - "MSTest.*"
+          - "Microsoft.NET.Test.Sdk"
+          - "FluentAssertions"
+          - "coverlet.*"
+          - "Microsoft.AspNetCore.Mvc.Testing"
+    ignore:
+      # Keep framework-versioned packages on the major that matches the target framework.
+      # Moving to a new .NET major is a deliberate change, not a routine bump.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.SourceLink.*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

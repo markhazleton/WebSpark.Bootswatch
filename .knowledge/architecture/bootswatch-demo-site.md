@@ -9,6 +9,7 @@ appliesTo:
 source_of_truth:
   - WebSpark.Bootswatch.Demo/Program.cs
   - WebSpark.Bootswatch.Demo/Pages/Shared/_Layout.cshtml
+  - WebSpark.Bootswatch.Demo/Pages/WebSparkBootswatch.cshtml.cs
   - WebSpark.Bootswatch.Demo/Services/VersionService.cs
 links:
   references:
@@ -48,7 +49,13 @@ reference and shows it working. It is not packaged; it is the public demo of the
 | `Components`, `Accordion`, `CardLayout`, `FormsControls`, `GridSystem` | Bootstrap components rendered under the selected theme |
 | `Privacy`, `Error` | Standard Razor Pages scaffolding |
 
-Each page model is a thin `PageModel`; behavior lives in the library and the shared
-`_Layout.cshtml`, which applies the selected theme and color mode.
+Most page models are thin `PageModel` classes; their behavior lives in the library and the
+shared `_Layout.cshtml`, which applies the selected theme and color mode.
+
+`WebSparkBootswatch` is the exception. On every GET it calls the nuget.org registration
+endpoint for `webspark.bootswatch` with a new `HttpClient`, then reads the latest version's
+publish date, authors, tags, target frameworks, and dependencies. If the call or parsing fails,
+it shows "Unavailable" and blank fields instead of an error. The page also shows a build date
+taken from the assembly file's last-write time.
 
 The demo has no automated tests. It is verified by running it and switching themes.

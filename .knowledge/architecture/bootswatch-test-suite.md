@@ -37,6 +37,8 @@ last_verified: 2026-12-09
   release (`PackageValidationBaselineVersion` in `WebSpark.Bootswatch.csproj`). Because the project
   packs on build, `dotnet build` fails with a `CP` error on any unintended public API change. Move
   the baseline forward after each release.
+- **Zero warnings.** CI builds Release with `-warnaserror`, so any compiler or NuGet audit warning
+  (including a vulnerable-package warning) fails the build. Local builds don't use the flag.
 - **Coverage.** CI (`.github/workflows/dotnet.yml`) collects Cobertura coverage with
   `coverlet.collector`, writes line and branch rates to the job summary, and uploads the report as an
   artifact. Coverage is reported, not gated.

@@ -60,8 +60,11 @@ renaming them is a breaking change.
 
 1. It always starts with two embedded themes, `mom` and `texecon`, whose CSS is served from
    `/_content/WebSpark.Bootswatch/style/{name}/css/bootstrap.min.css` (`wwwroot/style/`).
-2. It requests `https://bootswatch.com/api/5.json` through `IHttpRequestResultService` with a
-   20-minute cache duration, and appends each API theme after the embedded ones.
+2. It requests `https://bootswatch.com/api/5.json` through `IHttpRequestResultService` and
+   appends each API theme after the embedded ones. The request asks for a 20-minute cache
+   duration, but that only takes effect if the registered `IHttpRequestResultService` caches
+   (the demo registers the plain, non-caching `HttpRequestResultService`). In practice
+   `StyleCache` loads the catalog once per process either way.
 3. If the response is not `200 OK`, has no theme list, or the call throws, it logs and
    returns only the two embedded themes. A failed API call never surfaces to the caller.
 

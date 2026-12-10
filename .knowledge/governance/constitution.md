@@ -8,6 +8,11 @@ WebSpark.Bootswatch is a published NuGet package. Its public API, configuration 
 behavior follow semantic versioning: breaking changes ship only in a new major version, with a
 documented migration path in `CHANGELOG.md`. New capabilities are additive and opt-in.
 
+Themes are content, not API. A minor version may remove a theme only if every request for its
+name resolves to a named, always-available replacement theme, and `CHANGELOG.md` records the
+removal and the replacement. Removing a theme so that its name returns no theme is a breaking
+change. Removed so far: `mom` and `texecon` (2.6.0), which resolve to Yeti.
+
 ### II. Explicit Over Implied (NON-NEGOTIABLE)
 
 Scope, configuration, and behavior must be declared explicitly. Ambiguous input or missing
@@ -59,4 +64,10 @@ implementation history.
 This constitution supersedes other development practices in this repository. Amendments require
 documenting the change and the maintainer's approval.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-10
+
+### Amendments
+
+- **1.1.0 (2026-12-10)**: Principle I states when a minor version may remove a theme: only with a
+  named, always-available replacement. Records the removal of `mom` and `texecon` in favor of Yeti.
+  Approved by the maintainer.

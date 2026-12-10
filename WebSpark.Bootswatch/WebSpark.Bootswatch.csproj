@@ -127,7 +127,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="WebSpark.HttpClientUtility" Version="2.5.1" />
+    <PackageReference Include="WebSpark.HttpClientUtility" Version="3.0.0" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405" PrivateAssets="All" />
   </ItemGroup>
 </Project>

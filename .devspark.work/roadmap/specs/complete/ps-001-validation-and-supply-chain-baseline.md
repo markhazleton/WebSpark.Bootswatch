@@ -1,11 +1,12 @@
 ---
 id: ps-001
 title: Validation and supply-chain baseline
-status: proposed
+status: complete
 order: 10
 depends_on: []
 blockers: []
-delivery: []
+delivery:
+  - "PR #2 (merge f8563e6, 2026-12-10)"
 ---
 
 # ps-001: Validation and supply-chain baseline
@@ -44,11 +45,28 @@ baseline version easy to move forward after each release.
 
 ## Dependencies and Decisions
 
-None. Open question: should the coverage gate fail the build at a threshold, or only report coverage
-at first?
+None.
+
+- **2026-12-09: Coverage is reported, not gated.** CI writes line and branch rates to the job
+  summary and uploads the Cobertura report. A threshold can be added once later increments raise
+  coverage. Basis: the low current coverage of untested components would make any gate arbitrary.
 
 ## Completion Expectations
 
 CI fails on an unintended public API change, Dependabot and CodeQL are active, coverage is visible on
 every pull request, and the repository contains no build outputs. It must show whether the current
 restore warning suppressions hide anything.
+
+## Delivered
+
+Merged in PR #2 (`f8563e6`, 2026-12-10); every expectation above is met on `main`:
+
+- Package validation against 2.5.1 runs on `dotnet build`; a deliberate public API removal failed
+  with `CP0002`.
+- Dependabot is active for NuGet and GitHub Actions (its first update PRs opened after merge).
+  CodeQL scans C# and JavaScript on every pull request.
+- Coverage appears in the CI job summary on every pull request; CI also builds with `-warnaserror`.
+- `nupkgs/`, `nupkg/`, `nuget.exe`, `copilot/`, `.github/upgrades/`, and `RELEASE_v2.0.0.md` are
+  removed.
+- The restore suppressions in `Directory.Build.props` hid nothing (a clean restore emits no NU
+  warnings), so the file was deleted.
